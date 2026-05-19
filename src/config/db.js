@@ -1,14 +1,25 @@
-import dotenv from "dotenv"
 import mongoose from "mongoose";
 
-dotenv.config()
+let isConnected = false;
 
- const connectDB= async()=>{
-    try {
-        await mongoose.connect(process.env.MONGO_URI)
-        console.log("DB connected")
-    } catch (error) {
-        console.log(error.message)
+export const connectDb = async () => {
+  try {
+
+    // Prevent multiple connections
+    if (isConnected) {
+      console.log("DB already connected");
+      return;
     }
-}
-export default connectDB
+
+    const con = await mongoose.connect(process.env.MONGO_URI);
+
+    isConnected = true;
+
+    console.log("DB Connected =>", con.connection.host);
+
+  } catch (error) {
+
+    console.log("DB Connection Error =>", error);
+
+  }
+};
